@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "example:black-hole",
+  "description": "Raymarched gravitational lensing \u2014 null geodesics bend starlight around an event horizon while a Keplerian accretion disk glows with Doppler beaming, graded through an HDR bloom chain.",
+  "packages": [
+    "react",
+    "vgpu"
+  ],
+  "inputs": [],
+  "integration": [
+    "Its TypeScript imports .wgsl files as modules: the bundler needs a WGSL loader (@vgpu/wgsl provides them)."
+  ],
+  "notices": [
+    "Item licence: not recorded in its metadata.",
+    "Repository licence: MIT License, Copyright (c) 2025 Vercel, Inc."
+  ],
+  "files": [
+    {
+      "path": "index.tsx",
+      "role": "typescript",
+      "size": 593,
+      "sha256": "14c68d37534a6dcceedf44f587cd491908e66d8572910a0d4417a3052d805418"
+    },
+    {
+      "path": "renderer.ts",
+      "role": "source",
+      "size": 5925,
+      "sha256": "85d1460b88afe2c9a2bb958cbe94f195d18f32b4cdf1114fd8345831479a5b7f"
+    },
+    {
+      "path": "pipeline.ts",
+      "role": "source",
+      "size": 3413,
+      "sha256": "ed8c3f232f44ea531954e9887dbfc0e40158af44cd7c0fb6c6598ae0bd66bc52"
+    },
+    {
+      "path": "black-hole.wgsl",
+      "role": "wgsl",
+      "size": 6397,
+      "sha256": "de290cc9326ba45487c4afb000a4372a6ff77404a60139f4aa94536194aea8b4"
+    },
+    {
+      "path": "bright-pass.wgsl",
+      "role": "wgsl",
+      "size": 599,
+      "sha256": "407ff3883b24c95632a4e550bf0601d48adcf265e9047b6383d49e6e214ea7ad"
+    },
+    {
+      "path": "blur.wgsl",
+      "role": "wgsl",
+      "size": 781,
+      "sha256": "91f570ff052ae08a14f62ee9d84c204cb495dbe9363665d2a68df02ad5b820cf"
+    },
+    {
+      "path": "composite.wgsl",
+      "role": "wgsl",
+      "size": 881,
+      "sha256": "44cf949831eeccb0ae812a87d5aad7942d745ba19a3207153d15cb0635f9eea4"
+    },
+    {
+      "path": "README.md",
+      "role": "readme",
+      "size": 2180,
+      "sha256": "376b6cc4d6fc987f721ab893d627d91fb4d9f7245ad6bae9b1aa677830f714e8"
+    },
+    {
+      "path": "LICENSE",
+      "role": "notice",
+      "size": 1069,
+      "sha256": "779258e329008bdb9330e6c1daad644ff867f164d11c4cc4404350479f3e92ee"
+    }
+  ]
+}
