@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { orbitProjects } from "./project-orbit";
 const details=[
@@ -9,7 +8,13 @@ const details=[
  {problem:"Separate trade research from execution and risk.",built:"A paper research terminal for sector movement, specialist agents and risk evidence. Synthetic demo; no verified profitability or live orders.",tags:["Agent workflows","Risk checks","Paper simulation"],repo:null}
 ];
 export default function ProjectStories(){
- const [active,setActive]=useState(0);const refs=useRef<Array<HTMLElement|null>>([]);
- useEffect(()=>{const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)setActive(Number((e.target as HTMLElement).dataset.story));},{rootMargin:"-25% 0px -40% 0px"});refs.current.forEach(el=>{if(el)observer.observe(el)});return()=>observer.disconnect()},[]);
- return <div className="project-stories"><div className="story-sticky"><div className="story-meta"><span>PROJECT FIELDNOTES</span><span>0{active+1} / 0{details.length}</span></div><div className="story-screen"><img src={import.meta.env.BASE_URL+"project-shots/"+orbitProjects[active].slug+".webp"} alt={orbitProjects[active].title+" public demo screenshot"}/></div><div className="story-progress">{details.map((_,i)=><span key={i} className={i===active?"progress-active":""}/>)}</div></div><div className="story-copy">{details.map((d,i)=><article data-story={i} className="story-chapter" ref={el=>{refs.current[i]=el}} key={orbitProjects[i].slug}><span className="section-index">0{i+1} / {orbitProjects[i].kind}</span><h3>{orbitProjects[i].title}</h3><p className="story-problem">{d.problem}</p><p>{d.built}</p><div className="skill-list">{d.tags.map(t=><span key={t}>{t}</span>)}</div><div className="story-links"><a className="text-link" href={orbitProjects[i].url} target="_blank" rel="noreferrer">Live demo <ArrowUpRight size={14}/></a>{d.repo&&<a className="text-link" href={d.repo} target="_blank" rel="noreferrer">Source <ArrowUpRight size={14}/></a>}</div><img className="story-mobile-shot" loading="lazy" src={import.meta.env.BASE_URL+"project-shots/"+orbitProjects[i].slug+".webp"} alt={orbitProjects[i].title+" actual public demo"}/></article>)}</div></div>
+ return <div className="project-fieldnotes"><div className="fieldnotes-heading"><div><span className="section-index">PROJECT FIELDNOTES</span><h3>Under the hood.</h3></div><span className="section-index">01 — 05</span></div>
+ {details.map((d,i)=>{
+  const project=orbitProjects[i];
+  return <article className="fieldnote" data-story={i} data-project={project.slug} key={project.slug}>
+   <div className="fieldnote-screen"><div className="fieldnote-screen-bar"><span/><span/><span/><b>{project.title}</b><small>0{i+1}/05</small></div><img loading="lazy" decoding="async" src={import.meta.env.BASE_URL+"project-shots/"+project.slug+".webp"} alt={project.title+" actual public demo screenshot"}/></div>
+   <div className="fieldnote-copy"><span className="section-index">0{i+1} / {project.kind}</span><h3>{project.title}</h3><p className="story-problem">{d.problem}</p><p>{d.built}</p><div className="skill-list">{d.tags.map(t=><span key={t}>{t}</span>)}</div><div className="story-links"><a className="text-link" href={project.url} target="_blank" rel="noreferrer">Live demo <ArrowUpRight size={14}/></a>{d.repo&&<a className="text-link" href={d.repo} target="_blank" rel="noreferrer">Source <ArrowUpRight size={14}/></a>}</div></div>
+  </article>
+ })}
+ </div>
 }

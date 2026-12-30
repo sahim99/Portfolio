@@ -77,7 +77,7 @@ html{scroll-behavior:auto}.hero-visual canvas{display:none!important;pointer-eve
 .vertical-orbit .orbit-label-bottom{display:none}
 .vertical-orbit .orbit-center{position:relative;left:auto;bottom:auto;transform:none;width:min(64%,230px);height:250px;align-self:center;z-index:2}
 .vertical-orbit .orbit-center img{object-position:center bottom}
-.vertical-orbit .orbit-tile{position:relative;left:auto;top:auto;width:84%;max-width:440px;transform:none!important;visibility:visible!important;opacity:1!important;z-index:3!important;align-self:flex-start;will-change:auto;box-shadow:0 6px 14px #0009}
+.vertical-orbit .orbit-tile{position:relative;left:auto;top:auto;width:84%;max-width:440px;align-self:flex-start;will-change:auto;box-shadow:0 6px 14px #0009}
 .vertical-orbit .orbit-tile:nth-of-type(even){align-self:flex-end}
 .vertical-orbit .orbit-tile img{aspect-ratio:1.62}
 .vertical-orbit .orbit-tile-window{height:22px}.vertical-orbit .orbit-tile-caption{padding:10px 12px}.vertical-orbit .orbit-tile-caption strong{font-size:15px}.vertical-orbit .orbit-tile-caption small{font-size:11px}.vertical-orbit .orbit-tile-caption svg{width:15px}
@@ -86,3 +86,79 @@ html{scroll-behavior:auto}.hero-visual canvas{display:none!important;pointer-eve
 @media(prefers-reduced-motion:reduce){.black-hole-poster[data-motion="true"]{animation:none}}
 @media(min-width:701px) and (pointer:fine){.vertical-orbit .orbit-tile{transition:opacity .18s linear,transform .12s ease-out}.vertical-orbit .orbit-center{width:31%}}
 @media(prefers-reduced-motion:reduce){.vertical-orbit .orbit-tile{transition:none}}
+
+/* A bounded native-scroll scene: the camera stays in view only inside this short
+   track. Touch/wheel gestures always scroll the document. The scene releases
+   naturally at the final project; each fieldnote owns its exact screenshot. */
+.helix-track{--scene-h:min(76svh,640px);position:relative;height:calc(var(--scene-h) + 130svh);margin-top:28px;overflow:visible}
+.helix-track .vertical-orbit{position:sticky;top:clamp(12px,calc((100svh - var(--scene-h))/2),64px);height:var(--scene-h);min-height:0;margin:0;display:block;overflow:hidden;contain:layout paint;perspective:1000px;isolation:isolate;border-radius:12px;background:radial-gradient(ellipse at center,#191614 0%,#100f0f 43%,#0b0a0a 76%)}
+.helix-track .orbit-ground{position:absolute;inset:7% 18%;transform:rotate(-15deg) rotateY(38deg);border:1px solid #bd9a752b;border-radius:50%;box-shadow:none}
+.helix-loop{position:absolute;left:14%;width:72%;height:29%;border:1px solid #b99e7c38;border-radius:50%;pointer-events:none;transform:rotate(-15deg) perspective(700px) rotateX(57deg);z-index:1}
+.helix-loop-one{top:24%}.helix-loop-two{top:50%;transform:rotate(14deg) perspective(700px) rotateX(57deg)}
+.helix-track .orbit-center{position:absolute;left:50%;bottom:8%;width:37%;height:88%;transform:translateX(-50%);z-index:8;pointer-events:none;display:flex;justify-content:center;align-items:end}
+.helix-track .orbit-center img{width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:none}
+.helix-track .orbit-tile{position:absolute;left:50%;top:50%;width:clamp(150px,29%,295px);max-width:none;will-change:transform;backdrop-filter:none;background:#1d1a18;box-shadow:0 8px 20px #0008;touch-action:pan-y pinch-zoom;transition:opacity .16s linear;transform-origin:center}
+.helix-track .orbit-tile[data-active="true"]{border-color:#d5b8958c}
+.helix-track .orbit-tile img{width:100%;aspect-ratio:1.62;object-fit:cover;object-position:top}
+.helix-track .orbit-tile-caption{padding:8px 10px}
+.helix-track .orbit-tile-caption strong{font-size:13px;line-height:1.16}
+.helix-track .orbit-tile-caption small{font-size:10px;line-height:1.3}
+.helix-track .orbit-tile-window{height:21px}
+.helix-controls{position:absolute;left:14px;right:14px;bottom:12px;z-index:30;display:flex;align-items:center;gap:12px;padding:9px 11px;border:1px solid #d5b89535;border-radius:7px;background:#100e0de8}
+.helix-controls .orbit-nav{flex:none}.helix-controls .orbit-active-detail{display:flex;align-items:baseline;flex:1;gap:10px;margin-left:0;min-width:0}.helix-controls .orbit-count{flex:none}
+.helix-scroll-hint{position:absolute;right:15px;top:15px;display:flex;align-items:center;gap:5px;font:9px var(--font-mono);letter-spacing:.08em;color:#bbab9e}
+.helix-track .orbit-label{font-size:9px;top:15px;left:15px}
+.project-fieldnotes{margin-top:56px}
+.fieldnotes-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:20px;gap:15px}
+.fieldnotes-heading h3{font-size:clamp(31px,4.2vw,50px);font-weight:450;letter-spacing:-.055em;line-height:1.1;color:#f0ece6}
+.fieldnote{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-items:center;gap:30px;border-top:1px solid var(--border);padding:25px 0}
+.fieldnote-screen{min-width:0;background:#171515;border:1px solid #3c332e;border-radius:9px;overflow:hidden;box-shadow:0 5px 18px #0004}
+.fieldnote-screen-bar{height:32px;display:flex;align-items:center;gap:5px;padding:0 12px;background:#282321;border-bottom:1px solid #3a312c}
+.fieldnote-screen-bar>span{width:5px;height:5px;border-radius:50%;background:#a99b8e}
+.fieldnote-screen-bar>b{font-size:11px;font-weight:550;flex:1;margin-left:6px;color:#decec0}.fieldnote-screen-bar small{font:10px var(--font-mono);color:#b6a393}
+.fieldnote-screen img{width:100%;aspect-ratio:1.62;display:block;object-fit:cover;object-position:top}
+.fieldnote-copy{display:flex;flex-direction:column;gap:10px;min-width:0}.fieldnote-copy>.section-index{margin:0;font-size:11px}.fieldnote-copy h3{font-size:clamp(24px,3vw,35px);letter-spacing:-.04em;line-height:1.1;color:#f5eee8;font-weight:550}
+.fieldnote-copy p{font-size:15px;line-height:1.6;color:#b9b1ab}.fieldnote-copy .story-problem{font-size:16px;color:#e1d7cd;font-weight:500}.fieldnote-copy .skill-list{margin-top:2px}.fieldnote-copy .story-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:6px}
+@media(max-width:850px),(pointer:coarse){
+ .helix-track{--scene-h:min(82svh,735px);height:calc(var(--scene-h) + 150svh);margin-top:24px}
+ .helix-track .vertical-orbit{top:12px;padding:0;border-radius:9px;perspective:800px}
+ .helix-track .orbit-center{width:52%;height:82%;bottom:10%;left:50%}
+ .helix-track .orbit-tile{width:48%;min-width:0;max-width:260px;transform-origin:center;align-self:auto;will-change:transform}
+ .helix-track .orbit-tile-caption{padding:7px 8px}
+ .helix-track .orbit-tile-caption strong{font-size:12px}
+ .helix-track .orbit-tile-caption small{font-size:10px}
+ .helix-track .orbit-tile-caption svg{width:13px}
+ .helix-track .orbit-tile-window{height:18px;padding:0 7px}
+ .helix-track .orbit-ground{inset:9% 14%;transform:rotate(-15deg) rotateY(38deg);display:block}
+ .helix-loop{left:5%;width:90%;height:25%}
+ .helix-track .orbit-label{font-size:7px;top:12px;left:10px}
+ .helix-scroll-hint{font-size:7px;right:10px;top:12px}
+ .helix-controls{left:8px;right:8px;bottom:8px;padding:8px;gap:7px}
+ .helix-controls .orbit-nav{gap:4px}.helix-controls .orbit-nav button{width:32px;height:34px}
+ .helix-controls .orbit-active-detail{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+ .helix-controls .orbit-active-detail strong{font-size:13px}.helix-controls .orbit-active-detail span{font-size:10px}
+ .helix-controls .orbit-count{margin-left:0;font-size:10px}
+ .project-fieldnotes{margin-top:36px}.fieldnotes-heading{gap:10px;margin-bottom:14px}
+ .fieldnote{grid-template-columns:minmax(0,1fr);gap:16px;padding:22px 0}
+ .fieldnote-copy p{font-size:15px;line-height:1.6}.fieldnote-copy h3{font-size:29px}
+ .fieldnote-copy .section-index{font-size:11px}.fieldnote-copy .story-problem{font-size:16px}
+ .fieldnote-copy .skill-list span{font-size:11px}.fieldnote-copy .text-link{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.helix-track{height:auto}.helix-track .vertical-orbit{position:relative;top:auto}.helix-track .orbit-tile{transition:none}}
+@media(max-width:850px),(pointer:coarse){
+ .helix-track .vertical-orbit .orbit-tile{position:absolute;left:50%;top:50%;}
+}
+/* Wide touch/desktop-site viewports still use readable stacked fieldnotes. */
+@media(max-width:1000px){.fieldnote{grid-template-columns:minmax(0,1fr);gap:18px}.fieldnote-copy p{font-size:16px}.fieldnote-copy h3{font-size:30px}}
+@media(pointer:coarse) and (min-width:701px){.fieldnote-copy p{font-size:20px}.fieldnote-copy h3{font-size:37px}.fieldnote-copy .section-index,.fieldnote-copy .text-link{font-size:16px}.helix-track .orbit-tile-caption strong{font-size:18px}.helix-track .orbit-tile-caption small{font-size:14px}.helix-track .orbit-label,.helix-scroll-hint{font-size:12px}.helix-controls .orbit-active-detail strong{font-size:19px}.helix-controls .orbit-active-detail span{font-size:14px}}
+/* Full-body subject remains central and large on narrow screens. */
+@media(max-width:850px),(pointer:coarse){
+ .helix-track .orbit-center{width:83%;height:88%;bottom:9%}
+ .helix-track .orbit-tile{width:46%;max-width:260px}
+ .helix-track .orbit-tile-caption strong{font-size:12px}
+}
+@media(pointer:coarse) and (min-width:701px){.helix-track .orbit-center{width:64%;height:88%}.helix-track .orbit-tile-caption strong{font-size:18px}}
+/* The nearest screen is crisp; rear screens always pass behind the subject,
+   including while touched, hovered or focused, so the face stays unobscured. */
+.helix-track .orbit-tile[data-active="true"]{opacity:1!important;transition:none}
+.helix-track .orbit-tile[data-active="false"]:hover,.helix-track .orbit-tile[data-active="false"]:focus-visible{z-index:6!important;box-shadow:0 8px 20px #0008}
