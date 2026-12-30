@@ -33,10 +33,11 @@ function Hero() {
   const [visible,setVisible]=useState(true);
   const [tabVisible,setTabVisible]=useState(!document.hidden);
   const [motion,setMotion]=useState(false);
+  const [scrolling,setScrolling]=useState(false);
   const [state,setState]=useState("idle");
   useEffect(()=>{
     const target=ref.current;
-    const io=typeof IntersectionObserver === "undefined" ? undefined : new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{rootMargin:"0px",threshold:0.01});
+    const io=typeof IntersectionObserver === "undefined" ? undefined : new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting&&entry.intersectionRatio>=.18),{rootMargin:"0px",threshold:[0,.18]});
     if(target)io?.observe(target);
     const onVisibility=()=>setTabVisible(!document.hidden);
     const mql=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -45,8 +46,19 @@ function Hero() {
     mql.addEventListener("change",onPreference);
     return()=>{io?.disconnect();document.removeEventListener("visibilitychange",onVisibility);mql.removeEventListener("change",onPreference)};
   },[]);
+  useEffect(()=>{
+    if(!motion){setScrolling(false);return}
+    let timer=0,busy=false;
+    const onScroll=()=>{
+      if(!busy){busy=true;setScrolling(true)}
+      window.clearTimeout(timer);
+      timer=window.setTimeout(()=>{busy=false;setScrolling(false)},180);
+    };
+    window.addEventListener("scroll",onScroll,{passive:true});
+    return()=>{window.clearTimeout(timer);window.removeEventListener("scroll",onScroll)}
+  },[motion]);
   return <section className="hero" id="top" ref={ref}>
-    <div className="hero-visual"><BlackHole active={visible&&tabVisible&&motion} onStatus={setState}/></div>
+    <div className="hero-visual"><BlackHole active={visible&&tabVisible&&motion&&!scrolling} onStatus={setState}/></div>
     <div className="hero-scrim" aria-hidden="true"/>
     <div className="hero-inner">
       <div className="hero-copy">

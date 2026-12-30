@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 
-type OrbitProject={title:string;kind:string;slug:string;url:string;imageCredit?:string;imageSource?:string;android?:string;ios?:string};
+type OrbitProject={title:string;kind:string;slug:string;url:string;imageCredit?:string;imageSource?:string;android?:string;ios?:string;linkLabel?:string};
 export const orbitProjects:OrbitProject[] = [
   {title:"DocOps", kind:"Document intelligence",slug:"docops",url:"https://rag-based-docops.vercel.app/"},
-  {title:"RepoGuard AI",kind:"Repository maintenance",slug:"repoguard",url:"https://repoguard-web-gateway.vercel.app/"},
+  {title:"AI Web Scraper",kind:"AI-powered data extraction",slug:"ai-web-scraper",url:"https://github.com/sahim99/Ai-Web-Scraper",linkLabel:"Source repository",imageCredit:"AI Web Scraper repository README screenshot — Streamlit UI",imageSource:"https://github.com/sahim99/Ai-Web-Scraper/blob/main/image.png"},
   {title:"Winder Enterprise",kind:"E-commerce + assistant",slug:"winder",url:"https://winder-enterprise.vercel.app/"},
   {title:"AM Investment",kind:"Portfolio module · Asrax",slug:"am-investment",url:"https://am.asrax.in/",imageCredit:"Public launch screenshot — AM Investment web dashboard",imageSource:"https://www.producthunt.com/products/am-investment-platform",android:"https://play.google.com/store/apps/details?id=com.asrax.aminvestment",ios:"https://apps.apple.com/us/app/am-investment/id6814531859"},
   {title:"Agentic Trading",kind:"Synthetic paper-trading demo",slug:"trading",url:"https://agentic-trading-vercel-preview.vercel.app/"},
@@ -59,8 +59,10 @@ export default function ProjectOrbit(){
    frame=0;if(!visible)return;
    if(manualAt.current!==null){if(Math.abs(window.scrollY-manualAt.current)<24)return;manualAt.current=null}
    const bounds=el.getBoundingClientRect();
-   const stickyTop=Number.parseFloat(getComputedStyle(scene).top)||0;
-   const travel=Math.max(1,el.offsetHeight-scene.offsetHeight);
+   const style=getComputedStyle(scene);
+   const normal=style.position!=="sticky";
+   const stickyTop=normal?Math.max(0,(window.innerHeight-scene.offsetHeight)*.70):(Number.parseFloat(style.top)||0);
+   const travel=normal?Math.min(680,Math.max(420,(window.innerHeight-scene.offsetHeight)*.8)):Math.max(1,el.offsetHeight-scene.offsetHeight);
    const p=clamp((stickyTop-bounds.top)/travel,0,1);
    const value=p*(count-1);paint(reduced()?Math.round(value):value)
   };
@@ -86,7 +88,7 @@ export default function ProjectOrbit(){
     <div className="helix-mini-nav orbit-nav"><button onClick={()=>turn(-1)} disabled={active===0} aria-label="Previous project"><ChevronLeft size={17}/></button><button onClick={()=>turn(1)} disabled={active===count-1} aria-label="Next project"><ChevronRight size={17}/></button></div><div className="sr-only orbit-active-detail" aria-live="polite"><strong>{current.title}</strong><span>{current.kind}</span></div>
     <a className="helix-scroll-hint" href="#project-fieldnotes">PROJECT DETAILS <ArrowDownRight size={13}/></a>
    </div>
-   <div className="helix-tail"><div className="helix-tail-intro"><div><span className="section-index">EXPLORE PROJECTS</span><h3>Five projects. One portfolio.</h3></div><a href="#project-fieldnotes" className="text-link">View details <ArrowDownRight size={16}/></a></div><div className="helix-quick-links">{orbitProjects.map((p,i)=><a href={"#project-"+p.slug} key={p.slug}><span>0{i+1}</span><strong>{p.title}</strong><ArrowDownRight size={14}/></a>)}</div><a className="text-link helix-tail-top" href="#top">Back to top <ArrowUpRight size={14}/></a></div>
+
   </div>
  </div>
 }

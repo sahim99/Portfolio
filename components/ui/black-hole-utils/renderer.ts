@@ -35,7 +35,7 @@ export function createRenderer(options: RendererOptions) {
   let firstFrame = true;
   let loop: FrameLoopHandle | undefined;
   let startLoop: (() => void) | undefined;
-  const setPaused = (value: boolean) => { paused = value; if (value) { loop?.stop(); loop = undefined; } else if (!disposed && !loop) startLoop?.(); };
+  const setPaused = (value: boolean) => { paused = value; if (value) { loop?.stop(); loop = undefined; } else if (!disposed && !loop) { startLoop?.(); if(pendingSize&&!resizeFrame)resizeFrame=requestAnimationFrame(applyResize); } };
   let gpu: Gpu | undefined;
   let canvasSurface: Surface | undefined;
   let effects: ReturnType<typeof createEffects> | undefined;
@@ -51,6 +51,7 @@ export function createRenderer(options: RendererOptions) {
     const size = pendingSize;
     pendingSize = undefined;
     if (disposed || !size || !gpu || !effects || !targets || !canvasSurface) return;
+    if(paused){pendingSize=size;return;}
 
     try {
       const previousTargets = targets;

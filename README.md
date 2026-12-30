@@ -7,10 +7,10 @@ A personal portfolio for an Associate AI Engineer, built around useful AI applic
 ## Experience
 
 - Premium editorial hero with the official VGPU Black Hole renderer, an immediate static fallback, and optional GPU animation.
-- Native-scroll vertical project helix centered around the approved full-body portrait. Projects move through the arc as you scroll, not as an autoplay loop. A compact 420–680px runway and direct Project details / Back to top links make the whole portfolio easy to reach.
+- Native-scroll vertical project helix centered around the approved full-body portrait. Projects move through the arc as you scroll, not as an autoplay loop. A compact 420–580px runway on ordinary viewports and normal flow on tall touch viewports make the whole portfolio easy to reach. Direct Project details / Back to top links keep navigation simple.
 - Five real public project demo screenshots, with matching descriptions, technologies and source/demo links. AM Investment uses the credited public launch screenshot of its web dashboard; the owner contributed to its Portfolio module (backend, web UI and Android).
 - Responsive fieldnotes at mobile and desktop sizes, keyboard-friendly controls, reduced-motion support and native touch scrolling.
-- Lazy GPU bundle and capped opt-in rendering; moving cards use compositor-friendly transforms rather than continuous React renders.
+- Lazy GPU bundle and capped opt-in rendering that pauses during scrolling or when offscreen; moving cards use compositor-friendly transforms rather than continuous React renders.
 
 ## Screenshots
 
@@ -23,6 +23,8 @@ A personal portfolio for an Associate AI Engineer, built around useful AI applic
 | Scroll-driven mobile helix | Project fieldnote |
 | --- | --- |
 | ![Mobile helix, full-body portrait](docs/screenshots/mobile-helix.webp) | ![AM Investment fieldnote](docs/screenshots/mobile-fieldnote.webp) |
+
+![AI Web Scraper project fieldnote](docs/screenshots/mobile-scraper-fieldnote.webp)
 
 Screenshots are actual Chromium renders of this preview, not conceptual mockups.
 
@@ -55,6 +57,7 @@ npx playwright install chromium
 npm run preview
 # In a second terminal:
 node tests/helix-regression.cjs
+node tests/hero-scroll.cjs
 ```
 
-The trading demo is labelled a synthetic paper-research experience. AM Investment is an Asrax Technologies product; the official web app and store links are provided. The public launch image shows the web dashboard, not the exact signed-in Portfolio tab. Physical-device and hardware-WebGPU performance are not represented as independently verified.
+The Agentic Trading demo is labelled a synthetic paper research experience. AI Web Scraper links to its public source repository; its screenshot is the repository’s actual Streamlit UI image, not a hosted-demo claim. AM Investment is an Asrax Technologies product; the official web app and store links are provided. The public launch image shows the web dashboard, not the exact signed-in Portfolio tab. Physical-device and hardware-WebGPU performance are not represented as independently verified.
