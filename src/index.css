@@ -162,3 +162,46 @@ html{scroll-behavior:auto}.hero-visual canvas{display:none!important;pointer-eve
    including while touched, hovered or focused, so the face stays unobscured. */
 .helix-track .orbit-tile[data-active="true"]{opacity:1!important;transition:none}
 .helix-track .orbit-tile[data-active="false"]:hover,.helix-track .orbit-tile[data-active="false"]:focus-visible{z-index:6!important;box-shadow:0 8px 20px #0008}
+
+.fieldnote-credit{padding:9px 12px;color:#bcb0a3;font-size:11px;line-height:1.45;background:#201b18;border-top:1px solid #3a312c}.fieldnote-credit a{display:inline-flex;gap:4px;align-items:center;color:#e4c5a9}.fieldnote-credit a:hover{text-decoration:underline}
+/* Preserve the complete public launch image (its native widescreen framing). */
+.fieldnote[data-project="am-investment"] .fieldnote-screen img{aspect-ratio:1904/914;object-fit:contain}
+.helix-track .orbit-tile[href="https://am.asrax.in/"] img{object-fit:contain;background:#171411}
+
+/* Compact the finite scroll scene: no multi-screen empty runway. */
+.helix-track{--runway:clamp(520px,60svh,760px);height:calc(var(--scene-h) + var(--runway))}
+.helix-track .vertical-orbit{z-index:5}
+.helix-scroll-hint{pointer-events:auto;text-decoration:underline;text-underline-offset:3px}
+.helix-tail{height:var(--runway);padding:25px 0 14px;position:relative;z-index:1;display:flex;flex-direction:column;gap:15px;background:linear-gradient(180deg,#12100f,#080809 85%)}
+.helix-tail-intro{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:0 14px}
+.helix-tail-intro .section-index{margin:0;color:#bca28c;font-size:10px}
+.helix-tail-intro h3{font-size:clamp(22px,3.2vw,32px);letter-spacing:-.04em;line-height:1.15;font-weight:500;color:#e7ded5}
+.helix-quick-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:0 14px}
+.helix-quick-links>a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;min-width:0;padding:11px 10px;border:1px solid #3a302a;border-radius:7px;background:#171412;color:#e3d6c9}
+.helix-quick-links>a>span{font:10px var(--font-mono);color:#bda58e}.helix-quick-links>a>strong{font-size:13px;font-weight:550;white-space:normal}.helix-quick-links>a:hover{border-color:#d7baa0}.helix-quick-links>a>svg{flex:none;color:#d5b08d}
+.helix-tail-top{align-self:flex-start;margin-left:14px}
+.project-fieldnotes{margin-top:24px;scroll-margin-top:22px}
+.fieldnote{scroll-margin-top:22px}
+@media(max-width:850px),(pointer:coarse){
+ .helix-track{--scene-h:min(82svh,1120px);--runway:clamp(520px,60svh,760px);height:calc(var(--scene-h) + var(--runway))}
+ .helix-tail{padding-top:18px;gap:12px}
+ .helix-tail-intro{padding:0 10px}
+ .helix-tail-intro h3{font-size:20px}
+ .helix-tail-intro .text-link{font-size:12px}
+ .helix-quick-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0 10px}
+ .helix-quick-links>a{padding:10px 8px;gap:6px}
+ .helix-quick-links>a>strong{font-size:12px}
+ .helix-tail-top{margin-left:10px}
+ .project-fieldnotes{margin-top:20px}
+}
+@media(pointer:coarse) and (min-width:701px){.helix-tail-intro h3{font-size:32px}.helix-tail-intro .text-link,.helix-quick-links>a>strong{font-size:19px}.helix-tail-intro .section-index,.helix-quick-links>a>span{font-size:15px}.helix-tail .text-link{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.helix-track{height:auto}.helix-tail{height:auto}.helix-track .vertical-orbit{position:relative;top:auto}}
+/* Shorter travel on phones; the quick index occupies the runway, not empty black. */
+.helix-track{--runway:clamp(420px,55svh,680px)}
+@media(max-width:850px),(pointer:coarse){.helix-track{--runway:clamp(420px,55svh,680px)}.helix-quick-links{grid-template-columns:1fr}.helix-quick-links>a{min-height:42px}.helix-tail-intro{align-items:start}}
+@media(pointer:coarse) and (min-width:701px){.helix-quick-links>a{min-height:58px}.helix-tail{gap:17px}}
+/* Minimal top controls, no duplicated title/counter dock under the portrait. */
+.helix-mini-nav{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:5px}
+.helix-mini-nav button{width:30px;height:30px;background:#171412b8;border:1px solid #d5b89540}
+.helix-track .orbit-center{bottom:4%;height:91%}
+@media(max-width:850px),(pointer:coarse){.helix-mini-nav{top:33px}.helix-mini-nav button{width:30px;height:30px}.helix-track .orbit-center{bottom:4%;height:91%}}

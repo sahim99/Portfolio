@@ -87,7 +87,7 @@ function Contact() {
 
 export default function App() {
   useEffect(()=>{
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    if(window.matchMedia("(prefers-reduced-motion: reduce), (max-width:850px), (pointer:coarse)").matches || !("IntersectionObserver" in window)) return;
     const targets=document.querySelectorAll<HTMLElement>(".profile-copy,.portrait,.stack-card,.contact>div,.contact form");
     const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add("reveal-in");observer.unobserve(entry.target)}},{threshold:.12});
     targets.forEach(target=>{target.classList.add("reveal-ready");observer.observe(target)});

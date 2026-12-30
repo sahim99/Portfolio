@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 
-export const orbitProjects = [
+type OrbitProject={title:string;kind:string;slug:string;url:string;imageCredit?:string;imageSource?:string;android?:string;ios?:string};
+export const orbitProjects:OrbitProject[] = [
   {title:"DocOps", kind:"Document intelligence",slug:"docops",url:"https://rag-based-docops.vercel.app/"},
   {title:"RepoGuard AI",kind:"Repository maintenance",slug:"repoguard",url:"https://repoguard-web-gateway.vercel.app/"},
   {title:"Winder Enterprise",kind:"E-commerce + assistant",slug:"winder",url:"https://winder-enterprise.vercel.app/"},
-  {title:"Evidence Lens",kind:"Evaluation UI concept",slug:"evidence",url:"https://evidence-lens-openfinsearch.vercel.app/"},
+  {title:"AM Investment",kind:"Portfolio module · Asrax",slug:"am-investment",url:"https://am.asrax.in/",imageCredit:"Public launch screenshot — AM Investment web dashboard",imageSource:"https://www.producthunt.com/products/am-investment-platform",android:"https://play.google.com/store/apps/details?id=com.asrax.aminvestment",ios:"https://apps.apple.com/us/app/am-investment/id6814531859"},
   {title:"Agentic Trading",kind:"Synthetic paper-trading demo",slug:"trading",url:"https://agentic-trading-vercel-preview.vercel.app/"},
 ];
 const count=orbitProjects.length;
@@ -33,7 +34,7 @@ export default function ProjectOrbit(){
    let x=side*radius*(.82+.18*Math.cos(delta*1.7));
    // Keep the foreground project legible, while rear screens wind behind the portrait.
    if(isActive)x=side*Math.max(Math.abs(x),width*(narrow?.225:.29));
-   const y=height*(.015+clamp(delta*.24,-.31,.31));
+   const y=height*(isActive?(narrow?.10:.045):.015+clamp(delta*.24,-.31,.31));
    const scale=isActive?1:clamp(.86-abs*.09+depth*.035,.58,.87);
    const shown=abs<1.56;
    card.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%) perspective(850px) rotateY(${(isActive?cos*-5:depth*15).toFixed(1)}deg) rotateX(${(-delta*10).toFixed(1)}deg) scale(${scale.toFixed(3)})`;
@@ -80,12 +81,12 @@ export default function ProjectOrbit(){
     <div className="orbit-label orbit-label-top"><i/> PORTFOLIO / SELECTED PROJECTS</div>
     <div className="orbit-center"><img src={import.meta.env.BASE_URL+"orbit-portrait.webp"} alt="MD Sahimuzzaman" loading="lazy" decoding="async"/></div>
     {orbitProjects.map((p,i)=><a key={p.slug} ref={el=>{cards.current[i]=el}} className="orbit-tile" href={p.url} target="_blank" rel="noreferrer" aria-label={p.title+" — "+p.kind+" (opens in new tab)"}>
-     <div className="orbit-tile-window"><span/><span/><span/><i>{p.slug}</i></div><img loading="lazy" decoding="async" src={import.meta.env.BASE_URL+"project-shots/"+p.slug+".webp"} alt={p.title+" actual public demo screenshot"}/><div className="orbit-tile-caption"><div><strong>{p.title}</strong><small>{p.kind}</small></div><ArrowUpRight size={15}/></div>
+     <div className="orbit-tile-window"><span/><span/><span/><i>{p.slug}</i></div><img loading="lazy" decoding="async" src={import.meta.env.BASE_URL+"project-shots/"+p.slug+".webp"} alt={p.imageCredit??p.title+" actual public demo screenshot"}/><div className="orbit-tile-caption"><div><strong>{p.title}</strong><small>{p.kind}</small></div><ArrowUpRight size={15}/></div>
     </a>)}
-    <div className="helix-controls"><div className="orbit-nav"><button onClick={()=>turn(-1)} disabled={active===0} aria-label="Previous project"><ChevronLeft size={18}/></button><button onClick={()=>turn(1)} disabled={active===count-1} aria-label="Next project"><ChevronRight size={18}/></button></div><div className="orbit-active-detail"><strong>{current.title}</strong><span>{current.kind}</span></div><span className="orbit-count">0{active+1} / 05</span></div>
-    <span className="helix-scroll-hint"><ArrowDownRight size={13}/> SCROLL TO REVEAL</span>
+    <div className="helix-mini-nav orbit-nav"><button onClick={()=>turn(-1)} disabled={active===0} aria-label="Previous project"><ChevronLeft size={17}/></button><button onClick={()=>turn(1)} disabled={active===count-1} aria-label="Next project"><ChevronRight size={17}/></button></div><div className="sr-only orbit-active-detail" aria-live="polite"><strong>{current.title}</strong><span>{current.kind}</span></div>
+    <a className="helix-scroll-hint" href="#project-fieldnotes">PROJECT DETAILS <ArrowDownRight size={13}/></a>
    </div>
+   <div className="helix-tail"><div className="helix-tail-intro"><div><span className="section-index">EXPLORE PROJECTS</span><h3>Five projects. One portfolio.</h3></div><a href="#project-fieldnotes" className="text-link">View details <ArrowDownRight size={16}/></a></div><div className="helix-quick-links">{orbitProjects.map((p,i)=><a href={"#project-"+p.slug} key={p.slug}><span>0{i+1}</span><strong>{p.title}</strong><ArrowDownRight size={14}/></a>)}</div><a className="text-link helix-tail-top" href="#top">Back to top <ArrowUpRight size={14}/></a></div>
   </div>
-  <div className="orbit-project-links">{orbitProjects.map(p=><a key={p.slug} href={p.url} target="_blank" rel="noreferrer">{p.title}<ArrowUpRight size={14}/></a>)}</div>
  </div>
 }
