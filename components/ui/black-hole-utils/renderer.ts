@@ -55,8 +55,8 @@ export function createRenderer(options: RendererOptions) {
     try {
       const previousTargets = targets;
       const nextTargets = createTargets(gpu, [
-        Math.max(1, Math.round(size.width * size.dpr)),
-        Math.max(1, Math.round(size.height * size.dpr)),
+        Math.max(1, Math.round(size.width * Math.min(size.dpr, 720/Math.max(size.width,1), 480/Math.max(size.height,1)))),
+        Math.max(1, Math.round(size.height * Math.min(size.dpr, 720/Math.max(size.width,1), 480/Math.max(size.height,1)))),
       ]);
 
       try {
@@ -84,7 +84,7 @@ export function createRenderer(options: RendererOptions) {
     resize({
       width: rect.width,
       height: rect.height,
-      dpr: Math.min(1.6, Math.max(1, window.devicePixelRatio || 1)),
+      dpr: 1,
     });
   };
 
@@ -121,8 +121,10 @@ export function createRenderer(options: RendererOptions) {
     gpu = nextGpu;
     gpu.onError(error => { if (!disposed) { options.onError?.(error); setPaused(true); } });
     void gpu.lost.then(info => { if (!disposed) { options.onError?.(info); setPaused(true); } });
-    canvasSurface = surface(gpu, options.canvas, { dpr: [1, 1.6] });
-    targets = createTargets(gpu, canvasSurface.size);
+    canvasSurface = surface(gpu, options.canvas, { dpr: 1 });
+    const [w,h]=canvasSurface.size;
+    const ratio=Math.min(1,720/Math.max(1,w),480/Math.max(1,h));
+    targets = createTargets(gpu, [Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio))]);
     effects = createEffects(gpu, targets);
     setBindings(effects, targets);
     await prewarm(effects, targets, canvasSurface);
@@ -144,7 +146,7 @@ export function createRenderer(options: RendererOptions) {
       });
       renderChain(currentFrame, effects, targets, canvasSurface);
       if (firstFrame) { firstFrame = false; requestAnimationFrame(() => { if (!disposed && !paused) options.onFirstFrame?.(); }); }
-      }, { fps: 30 });
+      }, { fps: 20 });
     };
     startLoop();
   };
@@ -170,10 +172,10 @@ function installOrbitInput(canvas: HTMLCanvasElement) {
   let targetPitch = 0.05;
   let activePointer: number | undefined;
   const previousTouchAction = canvas.style.touchAction;
-  canvas.style.touchAction = 'none';
+  canvas.style.touchAction = 'pan-y';
 
   const down = (event: PointerEvent) => {
-    if (!event.isPrimary || activePointer !== undefined) return;
+    if (event.pointerType === "touch" || !event.isPrimary || activePointer !== undefined) return;
     activePointer = event.pointerId;
     canvas.setPointerCapture?.(event.pointerId);
   };

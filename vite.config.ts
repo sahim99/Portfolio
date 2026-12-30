@@ -8,5 +8,5 @@ export default defineConfig({
   base: "./",
   plugins: [wgslVitePlugin(), react(), tailwindcss()],
   resolve: {alias: {"@": fileURLToPath(new URL(".", import.meta.url))}},
-  build: {target: "es2022", rollupOptions: {output: {inlineDynamicImports: true}}}
+  build: {target: "es2022"}
 });

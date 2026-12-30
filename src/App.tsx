@@ -32,7 +32,7 @@ function Hero() {
   const ref=useRef<HTMLElement>(null);
   const [visible,setVisible]=useState(true);
   const [tabVisible,setTabVisible]=useState(!document.hidden);
-  const [motion,setMotion]=useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [motion,setMotion]=useState(false);
   const [state,setState]=useState("idle");
   useEffect(()=>{
     const target=ref.current;
@@ -57,7 +57,7 @@ function Hero() {
         <div className="hero-actions"><a href="#projects" className="btn-primary">Explore my work <ArrowRight size={18}/></a><a href={getResume()} target="_blank" rel="noreferrer" className="btn-secondary">View résumé <ArrowUpRight size={16}/></a></div>
       </div>
       <div className="hero-bottom"><a className="scroll-hint" href="#projects"><ArrowDown size={16}/> SCROLL TO EXPLORE</a><div className="render-widget">
-        <span className="render-caption"><span className={"tiny-dot "+(state==="ready"?"active":"")}/>{state==="ready"?"LIVE VGPU":state==="unsupported"?"STATIC FALLBACK":state==="loading"?"INITIALIZING":"MOTION PAUSED"}</span>
+        <span className="render-caption"><span className={"tiny-dot "+(state==="ready"?"active":"")}/>{state==="ready"?"LIVE VGPU":state==="unsupported"?"STATIC FALLBACK":state==="loading"?"INITIALIZING":state==="lightweight"?"LIGHTWEIGHT MOTION":"MOTION PAUSED"}</span>
         <button className="motion-btn" aria-label={motion?"Pause background animation":"Play background animation"} onClick={()=>setMotion(m=>!m)}>{motion?<Pause size={15}/>:<Play size={15}/>}</button>
       </div></div>
     </div>
