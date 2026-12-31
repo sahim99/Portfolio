@@ -6,23 +6,23 @@ A personal portfolio for an Associate AI Engineer, built around useful AI applic
 
 ## Experience
 
-- Premium editorial hero with the official VGPU Black Hole renderer, an immediate static fallback, and optional GPU animation.
-- Native-scroll vertical project helix centered around the approved full-body portrait. Projects move through the arc as you scroll, not as an autoplay loop. A compact 420–580px runway on ordinary viewports and normal flow on tall touch viewports make the whole portfolio easy to reach. Direct Project details / Back to top links keep navigation simple.
-- Five real public project demo screenshots, with matching descriptions, technologies and source/demo links. AM Investment uses the credited public launch screenshot of its web dashboard; the owner contributed to its Portfolio module (backend, web UI and Android).
+- Premium editorial hero with the official VGPU Black Hole renderer, default-on motion, and a lightweight animated fallback when GPU rendering is unsupported or impractical.
+- Six-card editorial orbit around the full-body portrait. The cards follow a continuous scroll-linked wave along a single ribbon, retain stable reading order, and never disappear mid-scroll. No sticky runway or trapped scroll. Project cards link to their corresponding full-size fieldnotes.
+- Six genuine project interface screenshots, with matching descriptions, technologies and source/demo links. AM Investment uses the credited public launch screenshot of its web dashboard; the owner contributed to its Portfolio module (backend, web UI and Android).
 - Responsive fieldnotes at mobile and desktop sizes, keyboard-friendly controls, reduced-motion support and native touch scrolling.
-- Lazy GPU bundle and capped opt-in rendering that pauses during scrolling or when offscreen; moving cards use compositor-friendly transforms rather than continuous React renders.
+- Lazy GPU bundle and capped rendering that pauses during scrolling or when offscreen; moving cards use compositor-friendly transforms rather than continuous React renders.
 
 ## Screenshots
 
-**Desktop project helix**
+**Desktop six-card gallery**
 
-![Desktop scroll-driven project helix](docs/screenshots/desktop-helix.webp)
+![Desktop scroll-linked project gallery](docs/screenshots/desktop-helix.webp)
 
-**Mobile project helix and matched project detail**
+**Mobile six-card gallery and matched project detail**
 
-| Scroll-driven mobile helix | Project fieldnote |
+| Scroll-linked mobile gallery | Project fieldnote |
 | --- | --- |
-| ![Mobile helix, full-body portrait](docs/screenshots/mobile-helix.webp) | ![AM Investment fieldnote](docs/screenshots/mobile-fieldnote.webp) |
+| ![Mobile gallery, full-body portrait](docs/screenshots/mobile-helix.webp) | ![AM Investment fieldnote](docs/screenshots/mobile-fieldnote.webp) |
 
 ![AI Web Scraper project fieldnote](docs/screenshots/mobile-scraper-fieldnote.webp)
 
@@ -47,7 +47,7 @@ Components are in `components/ui`, global styles in `src/index.css`. The upstrea
 
 ## Verification
 
-Strict TypeScript and production build, plus browser regression across 360×780, 390×844, 768×1024, 925×2048 and 1440×900 viewports. The regression checks forward/backward project selection, image/title agreement, native emulated touch gestures, reduced idle work and natural exit from the helix.
+Strict TypeScript and production build, plus browser regression across 360×780, 390×844, 768×1024, 925×2048 and 1440×900 viewports. The regression checks continuous forward/backward card movement, six visible cards, image/title agreement, card clipping and overlap, native touch gestures, reduced motion and a natural section exit. The fallback animation starts automatically when motion preferences permit, pauses on scroll, resumes on idle, and pauses offscreen.
 
 To reproduce the browser checks:
 

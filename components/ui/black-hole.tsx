@@ -28,7 +28,7 @@ export function Example({active=true,onStatus}:{active?:boolean;onStatus?:(state
  },[active]);
  useEffect(()=>()=>{rendererRef.current?.dispose();rendererRef.current=null;activeRef.current=false},[]);
  return <div className="relative h-full w-full overflow-hidden bg-black" data-render-status={state} aria-hidden="true">
-  <div className="black-hole-poster" data-motion={lightweightRef.current} data-motion-running={state==="lightweight"} style={{backgroundImage:`url(${import.meta.env.BASE_URL}black-hole-poster.webp)`}}/>
+  <div className="black-hole-poster" data-motion={active||lightweightRef.current||state==="loading"} data-motion-running={active&&state!=="ready"} style={{backgroundImage:`url(${import.meta.env.BASE_URL}black-hole-poster.webp)`}}/>
   <canvas ref={canvasRef} data-interactive={state==="ready"} className={"block h-full w-full transition-opacity duration-500 "+((state==="ready"||(state==="paused"&&readyRef.current&&!failedRef.current))?"opacity-100":"opacity-0")}/>
  </div>
 }

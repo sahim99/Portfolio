@@ -32,7 +32,7 @@ function Hero() {
   const ref=useRef<HTMLElement>(null);
   const [visible,setVisible]=useState(true);
   const [tabVisible,setTabVisible]=useState(!document.hidden);
-  const [motion,setMotion]=useState(false);
+  const [motion,setMotion]=useState(()=>!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [scrolling,setScrolling]=useState(false);
   const [state,setState]=useState("idle");
   useEffect(()=>{

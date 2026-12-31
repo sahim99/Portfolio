@@ -59,7 +59,7 @@ html,body{touch-action:pan-y pinch-zoom;overscroll-behavior-y:auto}
 .hero-visual,.hero-visual canvas,.black-hole-poster{pointer-events:none!important;touch-action:pan-y!important}
 .hero-visual canvas[data-interactive="true"]{pointer-events:auto!important;touch-action:pan-y!important}
 .black-hole-poster[data-motion="true"]{animation:lightweight-hole 16s ease-in-out infinite alternate;will-change:transform}
-@keyframes lightweight-hole{from{transform:scale(1)}to{transform:scale(1.045)}}
+@keyframes lightweight-hole{from{transform:scale(1.045) rotate(-2deg)}to{transform:scale(1.105) rotate(2deg)}}
 .orbit-stage{contain:layout paint;touch-action:pan-y pinch-zoom}
 .orbit-tile{left:50%;top:50%;backdrop-filter:none;background:#1d1a18;box-shadow:0 8px 20px #0008,0 1px 0 #fff1 inset;touch-action:pan-y pinch-zoom;transition:opacity .15s linear}
 .orbit-center img{filter:none}.orbit-ground{box-shadow:0 0 24px #f3c6a30d}
@@ -214,3 +214,47 @@ html{scroll-behavior:auto}.hero-visual canvas{display:none!important;pointer-eve
 }
 
 .black-hole-poster[data-motion="true"][data-motion-running="false"]{animation-play-state:paused;will-change:auto}
+
+/* Six-card continuous native-scroll scene. No sticky spacer or scroll capture. */
+.ribbon-stage{position:relative;isolation:isolate;overflow:hidden;contain:layout paint;perspective:1200px;height:clamp(720px,68vw,920px);margin-top:32px;border:1px solid #3e342c;border-radius:14px;background:#100e0e;touch-action:pan-y pinch-zoom}
+.ribbon-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#201a18,#101010 70%);pointer-events:none}
+.ribbon-aura{position:absolute;left:25%;right:25%;top:7%;bottom:7%;border:1px solid #a7876933;border-radius:48%;transform:rotate(-18deg);pointer-events:none}
+.ribbon-track{position:absolute;left:12%;right:12%;top:16%;height:69%;border:1px dashed #d6aa7740;border-radius:50%;transform:rotate(-34deg) rotateY(16deg);pointer-events:none}
+.ribbon-person{position:absolute;inset:7% 30% 4%;z-index:7;pointer-events:none;display:flex;justify-content:center}
+.ribbon-person img{height:100%;width:100%;object-fit:contain;object-position:center bottom;filter:none}
+.ribbon-label,.ribbon-details{position:absolute;top:15px;z-index:20;font:10px var(--font-mono);letter-spacing:.09em;color:#b9aca0;display:flex;align-items:center;gap:7px}
+.ribbon-label{left:16px}.ribbon-label i{width:6px;height:6px;border-radius:50%;background:#e9b692;box-shadow:0 0 12px #f7c09670}.ribbon-details{right:16px}
+.ribbon-card{position:absolute;top:0;left:50%;width:clamp(160px,25%,268px);border:1px solid #b69b8055;border-radius:9px;overflow:hidden;transform-origin:center;background:#211c19;box-shadow:0 12px 24px #0007;touch-action:pan-y pinch-zoom;will-change:transform;display:block;color:#f2e9df}
+.ribbon-card:hover,.ribbon-card:focus-visible{z-index:14!important;border-color:#f2c19b;box-shadow:0 10px 30px #bfa07a22}
+.ribbon-window{display:flex;align-items:center;gap:5px;height:19px;background:#2b2622;padding:0 8px}.ribbon-window span{width:4px;height:4px;border-radius:50%;background:#b1a191}.ribbon-window i{font:9px var(--font-mono);margin-left:auto;color:#c4aa8e}
+.ribbon-card img{display:block;width:100%;aspect-ratio:1.83;object-fit:contain;object-position:center;background:#171716}
+.ribbon-caption{padding:9px 10px;display:flex;justify-content:space-between;align-items:center;gap:5px;min-height:36px}
+.ribbon-caption strong{font-size:14px;font-weight:600;line-height:1.1}.ribbon-caption svg{flex:none;color:#ecc4a3}
+.ribbon-stage[data-variant="editorial"] .ribbon-aura{border-radius:50%;transform:none}.ribbon-stage[data-variant="editorial"] .ribbon-track{transform:rotate(-22deg);height:77%;top:11%}
+@media(max-width:850px),(pointer:coarse){
+ .ribbon-stage{height:clamp(710px,90svh,910px);margin-top:24px}
+ .ribbon-person{inset:8% 20% 4%}.ribbon-card{width:43%;max-width:230px;min-width:0;border-radius:7px}
+ .ribbon-label,.ribbon-details{font-size:8px;top:11px}.ribbon-label{left:10px}.ribbon-details{right:10px}
+ .ribbon-caption{min-height:29px;padding:6px 6px}.ribbon-caption strong{font-size:11px}.ribbon-caption svg{width:11px}.ribbon-window{height:15px;padding:0 6px}
+}
+@media(prefers-reduced-motion:reduce){.ribbon-card{will-change:auto}.ribbon-stage{scroll-behavior:auto}}
+
+/* Iteration 3: six staggered project cards, subtle scroll-linked wave.
+   Layout remains in normal flow and images never disappear at a threshold. */
+.ribbon-stage[data-variant="gallery"]{height:clamp(700px,60vw,780px)}
+.ribbon-stage[data-variant="gallery"] .ribbon-person{inset:7% 30% 6%;align-items:center}
+.ribbon-stage[data-variant="gallery"] .ribbon-person img{object-position:center center}
+.ribbon-stage[data-variant="gallery"] .ribbon-track{top:15%;height:69%;left:16%;right:16%;transform:rotate(13deg);border-color:#d8aa7729}
+.ribbon-stage[data-variant="gallery"] .ribbon-aura{left:27%;right:27%;transform:rotate(-15deg);border-color:#cfa77b22}
+.ribbon-stage[data-variant="gallery"] .ribbon-card{width:clamp(160px,22%,250px)}
+@media(max-width:850px),(pointer:coarse){
+ .ribbon-stage[data-variant="gallery"]{height:clamp(575px,76svh,720px)}
+ .ribbon-stage[data-variant="gallery"] .ribbon-person{inset:7% 16% 7%;align-items:center}
+ .ribbon-stage[data-variant="gallery"] .ribbon-card{width:39%;min-width:0;max-width:210px}
+ .ribbon-stage[data-variant="gallery"] .ribbon-track{left:6%;right:6%;top:14%;height:72%}
+ .ribbon-stage[data-variant="gallery"] .ribbon-caption strong{font-size:clamp(10px,2.9vw,13px)}
+}
+.ribbon-path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.ribbon-stage[data-variant="gallery"] .ribbon-card{width:clamp(156px,21%,230px)}
+.ribbon-stage[data-variant="gallery"] .ribbon-aura{opacity:.42}
+@media(max-width:850px),(pointer:coarse){.ribbon-stage[data-variant="gallery"] .ribbon-card{width:39%;min-width:0;max-width:198px}}

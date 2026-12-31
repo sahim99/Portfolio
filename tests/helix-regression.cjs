@@ -1,56 +1,69 @@
-const {chromium}=require('playwright');const assert=require('node:assert/strict');const fs=require('node:fs');
-const base=process.argv[2]||'http://127.0.0.1:4173/';const prefix=process.argv[3]||'review/local-helix';
-fs.mkdirSync(require('node:path').dirname(prefix),{recursive:true});
-const projects=['docops','ai-web-scraper','winder','am-investment','trading'];const titles=['DocOps','AI Web Scraper','Winder Enterprise','AM Investment','Agentic Trading'];
+// The gallery replacement preserves the historical test entry point.
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const base=process.argv[2]||"http://127.0.0.1:4173/";
+const prefix=process.argv[3]||"review/gallery";
+fs.mkdirSync(path.dirname(prefix),{recursive:true});
+const projects=["docops","ai-web-scraper","winder","am-investment","repoguard","trading"];
+const viewports=[["desktop",1440,900,false],["small",360,780,true],["phone",390,844,true],["tablet",768,1024,true],["tall",925,2048,true]];
 (async()=>{
-
- const args=['--no-sandbox','--disable-dev-shm-usage','--disable-webgpu'];
- const proxy=process.env.PLAYWRIGHT_PROXY&&new URL(process.env.PLAYWRIGHT_PROXY);
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
  const results=[];
- for(const [name,w,h,touch] of [['desktop',1440,900,false],['small',360,780,true],['phone',390,844,true],['tablet',768,1024,true],['wide-phone',925,2048,true]]){
-  let context;
-  try {
-   const config={viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:touch,hasTouch:touch,reducedMotion:'no-preference'};
-   if(/^https:/.test(base)&&proxy)Object.assign(config,{ignoreHTTPSErrors:true,proxy:{server:proxy.origin,...(proxy.username?{username:decodeURIComponent(proxy.username),password:decodeURIComponent(proxy.password)}:{})}});
-   context=await browser.newContext(config);const p=await context.newPage();const errors=[];
-   p.on('pageerror',e=>errors.push(e.message));const resp=await p.goto(base,{waitUntil:'networkidle',timeout:45000});assert.ok(resp?.ok());
-   assert.equal(await p.locator('[data-render-status]').getAttribute('data-render-status'),'paused');assert.equal(await p.locator('.helix-controls,.helix-tail,.helix-quick-links').count(),0,'no duplicate dock or project index');
-   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),w);
-   const geom=await p.locator('.helix-track').evaluate(el=>{const scene=el.querySelector('.vertical-orbit'),style=getComputedStyle(scene),normal=style.position!=='sticky',pinnedTravel=el.offsetHeight-scene.offsetHeight;const margin=normal?Math.max(0,(innerHeight-scene.offsetHeight)*.70):(parseFloat(style.top)||0);return{start:el.getBoundingClientRect().top+scrollY-margin,travel:normal?Math.min(680,Math.max(420,(innerHeight-scene.offsetHeight)*.8)):pinnedTravel,normal,pinnedTravel}});
-   assert.ok(geom.travel>=400&&geom.travel<=700,'compact reveal travel');assert.ok(geom.normal?geom.pinnedTravel<=2:geom.pinnedTravel<=580,'no pinned runway on tall touch or oversized ordinary runway');const sequence=[];
-   for(const i of [0,1,2,3,4,3,2,1,0]){
-    await p.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),geom.start+geom.travel*i/4);
-    await p.waitForFunction(i=>document.querySelector('.vertical-orbit').dataset.orbitActive===String(i),i,{timeout:3500});
-    await p.waitForTimeout(180);const state=await p.locator('.vertical-orbit').evaluate(el=>{
-     const active=el.querySelector('.orbit-tile[data-active=true]'),photo=el.querySelector('.orbit-center img'),ar=active.getBoundingClientRect(),pr=photo.getBoundingClientRect(),sr=el.getBoundingClientRect();
-     return {title:el.querySelector('.orbit-active-detail strong').textContent,activeAlt:active.querySelector('img').alt,activeSrc:active.querySelector('img').getAttribute('src'),visible:[...el.querySelectorAll('.orbit-tile')].filter(x=>getComputedStyle(x).visibility==='visible').length,photoLoaded:photo.complete&&photo.naturalWidth>0,photoHeight:pr.height,stageHeight:sr.height,portraitCenter:pr.x+pr.width/2,stageCenter:sr.x+sr.width/2,activeCenter:ar.x+ar.width/2,activeY:ar.y,sceneY:sr.y,activeWidth:ar.width,stageWidth:sr.width,photoRect:pr.toJSON(),opacity:getComputedStyle(active).opacity,rearLayers:[...el.querySelectorAll('.orbit-tile[data-active=false]')].map(c=>+getComputedStyle(c).zIndex)};
-    });
-    assert.equal(state.title,titles[i]);assert.ok(state.activeAlt.includes(titles[i]));assert.ok(state.activeSrc.includes(projects[i]));assert.ok(state.visible>=2&&state.visible<=3);assert.equal(state.opacity,'1');assert.ok(state.rearLayers.every(z=>z<8),'rear layers must be behind the portrait');
-    assert.ok(state.photoLoaded&&state.photoHeight/state.stageHeight>.73,'large portrait');assert.ok(Math.abs(state.portraitCenter-state.stageCenter)<3,'centered portrait');assert.ok(Math.abs(state.activeCenter-state.stageCenter)>state.stageWidth*.18,'active screen winds to side');
-    const visibleGap=await p.evaluate(()=>Math.max(0,Math.min(innerHeight,document.querySelector('#project-fieldnotes').getBoundingClientRect().top)-document.querySelector('.vertical-orbit').getBoundingClientRect().bottom));assert.ok(visibleGap<105,'no visible black gap while browsing');sequence.push(i);if([0,2,4].includes(i)&&sequence.length<=5&&['phone','wide-phone'].includes(name))await p.screenshot({path:prefix+'-'+name+'-viewport-'+i+'.png'});if([0,1,2,3,4].includes(i)&&sequence.length<=5&&['desktop','phone','wide-phone'].includes(name)){const rect=await p.locator('.vertical-orbit').boundingBox();await p.screenshot({path:prefix+'-'+name+'-'+i+'.png',clip:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},timeout:30000});assert.equal(await p.locator('.vertical-orbit').getAttribute('data-orbit-active'),String(i));}
-   }
-   const idle=await p.locator('.orbit-tile[data-active=true]').getAttribute('style');await p.waitForTimeout(450);assert.equal(await p.locator('.orbit-tile[data-active=true]').getAttribute('style'),idle,'no idle autoplay');
-   const fieldnotes=await p.locator('.fieldnote').count();assert.equal(fieldnotes,5);
-   for(let i=0;i<5;i++){const row=p.locator('.fieldnote').nth(i);await row.scrollIntoViewIfNeeded();await row.locator('img').evaluate(img=>img.decode().catch(()=>{}));const d=await row.evaluate(el=>({slug:el.dataset.project,title:el.querySelector('h3').textContent,bar:el.querySelector('.fieldnote-screen-bar b').textContent,src:el.querySelector('img').getAttribute('src'),loaded:el.querySelector('img').naturalWidth>0,font:parseFloat(getComputedStyle(el.querySelector('.fieldnote-copy p')).fontSize),cols:getComputedStyle(el).gridTemplateColumns}));assert.equal(d.slug,projects[i]);assert.equal(d.title,titles[i]);assert.equal(d.bar,titles[i]);assert.ok(d.src.includes(projects[i])&&d.loaded);assert.ok(d.font>=15);if(touch)assert.equal(d.cols.split(' ').length,1,'touch fieldnotes stacked')}
-   if(name==='phone'||name==='wide-phone'){await p.locator('.fieldnote').nth(1).screenshot({path:prefix+'-'+name+'-fieldnote.png'});await p.locator('.fieldnote').nth(3).screenshot({path:prefix+'-'+name+'-am-fieldnote.png'})}const am=p.locator('[data-project=am-investment]');assert.equal(await am.getByRole('link',{name:'Official web app'}).getAttribute('href'),'https://am.asrax.in/');assert.equal(await am.getByRole('link',{name:'Google Play'}).getAttribute('href'),'https://play.google.com/store/apps/details?id=com.asrax.aminvestment');assert.equal(await am.getByRole('link',{name:'App Store'}).getAttribute('href'),'https://apps.apple.com/us/app/am-investment/id6814531859');assert.match(await am.locator('.fieldnote-credit').innerText(),/Public launch screenshot.*web dashboard/);const scraper=p.locator('[data-project=ai-web-scraper]');assert.equal(await scraper.getByRole('link',{name:'Source repository'}).getAttribute('href'),'https://github.com/sahim99/Ai-Web-Scraper');assert.match(await scraper.locator('.fieldnote-credit').innerText(),/repository README screenshot/);assert.equal(await scraper.getByRole('link',{name:'Live demo'}).count(),0);
-   assert.ok(await p.locator('.vertical-orbit').evaluate(el=>el.getBoundingClientRect().bottom<0),'sticky scene naturally released');
-   await p.getByRole('link',{name:'Back to top'}).last().click();await p.waitForFunction(()=>scrollY<80,undefined,{timeout:5000});await p.evaluate(y=>scrollTo({top:y,behavior:'instant'}),geom.start+geom.travel*.5);await p.waitForTimeout(200);await p.getByRole('link',{name:'PROJECT DETAILS',exact:true}).click();await p.waitForFunction(()=>Math.abs(document.querySelector('#project-fieldnotes').getBoundingClientRect().top)<150,undefined,{timeout:5000});
-   for(const section of ['#research','#stack','#contact']){const el=p.locator(section);await el.scrollIntoViewIfNeeded();assert.ok(await el.isVisible());assert.ok(await el.evaluate(e=>parseFloat(getComputedStyle(e).opacity)>0),'lower section reachable')}
-   await p.evaluate(y=>scrollTo({top:y,behavior:'instant'}),geom.start+geom.travel);await p.waitForTimeout(200);const gap=await p.evaluate(()=>document.querySelector('#project-fieldnotes').getBoundingClientRect().top-document.querySelector('.vertical-orbit').getBoundingClientRect().bottom);assert.ok(gap<100,'no dead gap after scene');if(name==='phone'||name==='wide-phone')await p.screenshot({path:prefix+'-'+name+'-exit.png'});
-   const touchResults=[];
-   if(touch){
-    const session=await context.newCDPSession(p);
-    async function swipe(x,from,to,label,direction=1){const old=await p.evaluate(()=>scrollY);await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:from}]});for(let i=1;i<=12;i++){await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:from+(to-from)*i/12}]});await p.waitForTimeout(18)}await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(280);const now=await p.evaluate(()=>scrollY);assert.ok((now-old)*direction>50,label+' touch did not scroll');touchResults.push({label,old,now})}
-    await p.evaluate(()=>scrollTo(0,0));await swipe(Math.round(w*.5),Math.round(h*.65),Math.round(h*.2),'hero');
-    await p.evaluate(y=>scrollTo(0,y),geom.start+geom.travel*.35);await p.waitForTimeout(250);const photo=await p.locator('.orbit-center').boundingBox();await swipe(Math.round(photo.x+photo.width*.5),Math.min(h-30,Math.round(photo.y+photo.height*.8)),Math.max(30,Math.round(photo.y+photo.height*.2)),'portrait');
-    await p.evaluate(y=>scrollTo(0,y),geom.start+geom.travel*.4);await p.waitForTimeout(250);const card=await p.locator('.orbit-tile[data-active=true]').boundingBox();await swipe(Math.round(card.x+card.width*.5),Math.min(h-30,Math.round(card.y+card.height*.8)),Math.max(30,Math.round(card.y+card.height*.2)),'card');
-    await p.evaluate(y=>scrollTo(0,y),geom.start+geom.travel-30);await swipe(Math.round(w*.48),Math.round(h*.73),Math.round(h*.15),'exit scene');await swipe(Math.round(w*.48),Math.round(h*.22),Math.round(h*.72),'reverse scroll',-1);
-   }
-   assert.equal(errors.length,0);
-   const timing=await p.evaluate(async ({start,travel})=>{const t=[];let previous=performance.now();for(let i=0;i<24;i++){window.scrollTo(0,start+travel*i/23);await new Promise(resolve=>setTimeout(resolve,25));const now=performance.now();t.push(now-previous);previous=now}t.sort((a,b)=>a-b);return{median:+t[Math.floor(t.length*.5)].toFixed(1),p95:+t[Math.floor(t.length*.95)].toFixed(1)}},geom);
-   results.push({name,w,h,touch,travel:geom.travel,pinnedTravel:geom.pinnedTravel,normalFlow:geom.normal,exitGap:Math.round(gap),sequence,touchResults,timing,errors,passed:true});console.log(JSON.stringify(results.at(-1)));await context.close();
-  }catch(e){console.log('FAIL',name,e.stack);if(context){try{await context.pages()[0].screenshot({path:prefix+'-'+name+'-failure.png'})}catch{}await context.close()}throw e}
+ try{
+ for(const [name,w,h,touch] of viewports){
+  const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:touch,hasTouch:touch});
+  // Test the no-WebGPU path deterministically; don't claim hardware shader coverage.
+  await ctx.addInitScript(()=>Object.defineProperty(navigator,"gpu",{value:undefined,configurable:true}));
+  const page=await ctx.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+  const response=await page.goto(base,{waitUntil:"networkidle"});assert.ok(response?.ok());
+  await page.waitForFunction(()=>document.querySelector("[data-render-status]").dataset.renderStatus==="lightweight");
+  const stage=page.locator(".ribbon-stage");
+  const geometry=await stage.evaluate(e=>({top:e.getBoundingClientRect().top+scrollY,height:e.offsetHeight,width:e.offsetWidth}));
+  const center=geometry.top+(geometry.height-h)/2;
+  await page.evaluate(y=>scrollTo({top:y,behavior:"instant"}),center);await page.waitForTimeout(220);
+  await stage.locator("img").evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),w,"horizontal overflow");
+  assert.equal(await stage.locator(".ribbon-card").count(),6);assert.equal(await page.locator(".fieldnote").count(),6);
+  const states=[];
+  for(const [i,offset] of [-180,-120,-60,0,60,120,180,120,60,0,-60,-120,-180].entries()){
+   await page.evaluate(y=>scrollTo({top:y,behavior:"instant"}),center+offset);await page.waitForTimeout(90);
+   const cards=await stage.evaluate(e=>{const b=e.getBoundingClientRect();return [...e.querySelectorAll(".ribbon-card")].map(c=>{const r=c.getBoundingClientRect(),s=getComputedStyle(c);return {slug:c.dataset.project,x:r.x-b.x,y:r.y-b.y,w:r.width,h:r.height,visible:s.opacity==="1"&&s.visibility==="visible",loaded:c.querySelector("img").naturalWidth>0}})});
+   assert.deepEqual(cards.map(c=>c.slug),projects);
+   for(const c of cards){assert.ok(c.visible&&c.loaded,"project is hidden or missing");assert.ok(c.x>=-4&&c.x+c.w<=geometry.width+4&&c.y>=15&&c.y+c.h<=geometry.height,"clipped card")}
+   for(const [a,b] of [[0,2],[2,4],[1,3],[3,5]])assert.ok(cards[b].y-(cards[a].y+cards[a].h)>=2,"same-side card collision");
+   if(states.length)assert.ok(cards.every((c,k)=>Math.abs(c.x-states.at(-1)[k].x)<17&&Math.abs(c.y-states.at(-1)[k].y)<17),"jump at 60px scroll");
+   states.push(cards);if(["desktop","phone"].includes(name)&&[0,3,6,9,12].includes(i))await page.screenshot({path:prefix+"-"+name+"-"+i+".png"});
+  }
+  assert.ok(Math.abs(states[0][0].x-states[6][0].x)+Math.abs(states[0][0].y-states[6][0].y)>1,"no scroll-linked motion");
+  assert.ok(Math.abs(states[0][0].x-states.at(-1)[0].x)<1,"reverse scroll isn't deterministic");
+  if(touch){
+   const cdp=await ctx.newCDPSession(page);
+   const swipe=async(start,end)=>{const old=await page.evaluate(()=>scrollY),x=Math.round(w/2);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y:start}]});for(let i=1;i<=12;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:start+(end-start)*i/12}]});await page.waitForTimeout(18)}await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await page.waitForTimeout(260);return (await page.evaluate(()=>scrollY))-old};
+   await page.evaluate(y=>scrollTo(0,y),center);await page.waitForTimeout(200);assert.ok(await swipe(h*.72,h*.23)>50,"forward touch scroll");assert.ok(await swipe(h*.23,h*.72)<-50,"reverse touch scroll");
+  }else{await page.mouse.move(w/2,h/2);const before=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,320);await page.waitForTimeout(300);assert.ok(await page.evaluate(()=>scrollY)>before+50)}
+  for(const slug of projects){
+   const card=page.locator('.ribbon-card[data-project="'+slug+'"]'),story=page.locator('.fieldnote[data-project="'+slug+'"]');
+   assert.equal(await card.getAttribute("href"),"#project-"+slug);assert.equal(await card.locator("strong").innerText(),await story.locator("h3").innerText());
+   // A real click must reach the matching fieldnote, in both directions,
+   // even when the portrait partially overlaps the card.
+   await page.evaluate(y=>scrollTo({top:y,behavior:"instant"}),center);
+   await page.waitForTimeout(120);
+   await card.click({timeout:5000});
+   await page.waitForFunction(id=>location.hash==="#project-"+id,slug);
+   await story.locator("img").evaluate(img=>img.decode());assert.ok(await story.locator("img").evaluate(img=>img.naturalWidth>0));
+   assert.ok(await story.locator("h3").isVisible());
+   if(name==="phone"&&["am-investment","ai-web-scraper"].includes(slug))await page.screenshot({path:prefix+"-fieldnote-"+slug+".png"});
+  }
+  await page.locator("#contact").scrollIntoViewIfNeeded();await page.waitForTimeout(250);
+  assert.equal(await page.locator("[data-render-status]").getAttribute("data-render-status"),"paused");
+  const gap=await page.evaluate(()=>document.querySelector("#project-fieldnotes").getBoundingClientRect().top-document.querySelector(".ribbon-stage").getBoundingClientRect().bottom);assert.ok(gap>=0&&gap<100,"blank runway");
+  assert.deepEqual(errors,[]);results.push({name,w,h,gap,passed:true});console.log(JSON.stringify(results.at(-1)));await ctx.close();
  }
- await browser.close();fs.writeFileSync(prefix+'-results.json',JSON.stringify(results,null,2));console.log('PASS all 5 viewports and fieldnote sequence');
-})().catch(e=>{console.error(e);process.exit(1)})
+ const reduced=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+ const rp=await reduced.newPage();await rp.goto(base,{waitUntil:"networkidle"});assert.equal(await rp.locator("[data-render-status]").getAttribute("data-render-status"),"paused");
+ await rp.locator(".ribbon-stage").scrollIntoViewIfNeeded();await rp.waitForTimeout(160);const prev=await rp.locator(".ribbon-card").first().getAttribute("style");await rp.evaluate(()=>scrollBy(0,100));await rp.waitForTimeout(160);assert.equal(await rp.locator(".ribbon-card").first().getAttribute("style"),prev);await reduced.close();
+ fs.writeFileSync(prefix+"-results.json",JSON.stringify(results,null,2));console.log("PASS: six projects, continuous reversible scroll, five responsive viewports, reduced motion.");
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});
